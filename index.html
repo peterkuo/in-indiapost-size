@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="India Post Speed Post Rate — domestic Speed Post & Registered Parcel tariff estimator by weight slab, distance band, volumetric weight (/6000), and 18% GST.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="India Post Speed Post Rate">
+  <meta property="og:description" content="Offline India Post Speed Post & Registered Parcel tariff estimator with distance bands, volumetric weight (/6000), size limit check, and 18% GST.">
+  <title>India Post Speed Post Rate</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M3 8l9 5 9-5"/>
+          </svg>
+          <strong id="appTitle">India Post Speed Post Rate</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated total (incl. 18% GST)</span>
+        <span id="statusPill" class="status-pill" data-status="ok">Within limits</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalPayable" dir="ltr">₹69.62</output>
+        <span id="roundedNote" class="sub-metric" dir="ltr"></span>
+      </div>
+      <div class="hero-breakdown">
+        <div class="hb-cell">
+          <span data-text="bdBaseLabel">Base postage</span>
+          <strong id="bdBase" class="num" dir="ltr">₹59.00</strong>
+        </div>
+        <div class="hb-cell">
+          <span data-text="bdAddonsLabel">Add-ons / Reg.</span>
+          <strong id="bdAddons" class="num" dir="ltr">₹0.00</strong>
+        </div>
+        <div class="hb-cell">
+          <span data-text="bdGstLabel">18% GST</span>
+          <strong id="bdGst" class="num" dir="ltr">₹10.62</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="foot-left">
+          <span class="muted" data-text="chargeableLabel">Chargeable:</span>
+          <strong id="slabBadge" class="num">250 g · 51–250 g slab</strong>
+        </span>
+        <span id="classBadge" class="class-pill">Document eligible</span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="serviceLabel">Postal service</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-service="speed" data-text="serviceSpeed">Speed Post (Oct 2025)</button>
+          <button type="button" class="mode-btn" data-service="parcel" data-text="serviceParcel">Registered Parcel</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="bandLabel">Distance band</span>
+        <div id="bandGrid" class="band-grid" role="group">
+          <button type="button" class="seg-btn" data-band="local" data-text="bandLocal">Local</button>
+          <button type="button" class="seg-btn" data-band="upTo200" data-text="bandUpTo200">≤ 200 km</button>
+          <button type="button" class="seg-btn" data-band="d201to500" data-text="band201to500">201–500 km</button>
+          <button type="button" class="seg-btn" data-band="d501to1000" data-text="band501to1000">501–1,000 km</button>
+          <button type="button" class="seg-btn" data-band="d1001to2000" data-text="band1001to2000">1,001–2,000 km</button>
+          <button type="button" class="seg-btn" data-band="above2000" data-text="bandAbove2000">&gt; 2,000 km</button>
+        </div>
+        <small id="bandParcelNote" class="muted" data-text="bandParcelNote" hidden></small>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="weight" class="label" data-text="weightLabel">Actual weight (grams)</label>
+          <div class="preset-row" role="group">
+            <button type="button" class="chip-sm" data-weight-preset="50">50g</button>
+            <button type="button" class="chip-sm" data-weight-preset="250">250g</button>
+            <button type="button" class="chip-sm" data-weight-preset="500">500g</button>
+            <button type="button" class="chip-sm" data-weight-preset="1000">1kg</button>
+            <button type="button" class="chip-sm" data-weight-preset="2000">2kg</button>
+            <button type="button" class="chip-sm" data-weight-preset="5000">5kg</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="weightDown" type="button" aria-label="-50g">−50</button>
+          <input id="weight" type="number" inputmode="numeric" min="1" max="35000" step="10" value="250">
+          <button id="weightUp" type="button" aria-label="+50g">+50</button>
+        </div>
+        <input id="weightRange" type="range" min="10" max="5000" step="10" value="250" aria-label="Weight slider">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="label" data-text="dimsLabel">Box dimensions in cm (optional, /6000 vol. check)</span>
+          <button id="dimClear" type="button" class="btn-link" data-text="dimClear">Clear</button>
+        </div>
+        <div class="dims-grid">
+          <input id="dimL" type="number" inputmode="decimal" min="0" max="300" step="0.5" placeholder="L" aria-label="Length cm">
+          <input id="dimB" type="number" inputmode="decimal" min="0" max="300" step="0.5" placeholder="B" aria-label="Breadth cm">
+          <input id="dimH" type="number" inputmode="decimal" min="0" max="300" step="0.5" placeholder="H" aria-label="Height cm">
+        </div>
+        <div class="dim-meta">
+          <small id="volBadge" class="muted num"></small>
+          <small id="girthBadge" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="addonsLabel">Optional services &amp; concession</span>
+        <div id="addonsRow" class="addons-row" role="group">
+          <button id="addonOtp" type="button" class="chip-toggle" aria-pressed="false" data-text="addonOtp">OTP Delivery (+₹5)</button>
+          <button id="addonReg" type="button" class="chip-toggle" aria-pressed="false" data-text="addonReg">Registration (+₹5)</button>
+          <button id="addonStudent" type="button" class="chip-toggle" aria-pressed="false" data-text="addonStudent">Student (−10%)</button>
+        </div>
+        <small id="parcelRegNote" class="muted" data-text="parcelRegIncluded" hidden></small>
+      </div>
+    </section>
+
+    <section class="card matrix-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="matrixTitle">Speed Post comparison across all distance bands</h2>
+        <small id="matrixHint" class="muted num"></small>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="rate-table">
+          <thead>
+            <tr>
+              <th scope="col" data-text="colBand">Distance</th>
+              <th scope="col" class="num-col" data-text="colBase">Base</th>
+              <th scope="col" class="num-col" data-text="colGst">18% GST</th>
+              <th scope="col" class="num-col" data-text="colTotal">Total</th>
+            </tr>
+          </thead>
+          <tbody id="bandMatrix"></tbody>
+        </table>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Tariff Basis</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="basisHeading">Official Tariff Basis &amp; Limits (India)</h3>
+      <p data-text="basisBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="in-indiapost-size.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-indiapost-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
