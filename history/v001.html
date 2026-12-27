@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="India Post Speed Post Rate — domestic Speed Post & Registered Parcel tariff estimator by weight slab, distance band, volumetric weight (/6000), and 18% GST.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="India Post Speed Post Rate">
+  <meta property="og:description" content="Offline India Post Speed Post & Registered Parcel tariff estimator with distance bands, volumetric weight (/6000), size limit check, and 18% GST.">
+  <title>India Post Speed Post Rate</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #24211e;
+  --muted: #5f5953;
+  --accent: #9b2923;
+  --accent-soft: #faeae8;
+  --ok: #2f5746;
+  --ok-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e3dfd4;
+  --soft: #ebe7dc;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Noto Sans Devanagari", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand-ico {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.title-row strong {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:not(:disabled):active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.status-pill[data-status="volumetric"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="limit"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#totalPayable {
+  font-size: clamp(2.1rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hb-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.hb-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.hb-cell strong {
+  font-size: 0.96rem;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+}
+
+.foot-left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.class-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.band-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 6px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 9px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"],
+.dims-grid input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.btn-link {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--accent);
+}
+
+.dims-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dim-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dim-meta .warn-text { color: var(--warn); font-weight: 600 }
+.dim-meta .danger-text { color: var(--danger); font-weight: 600 }
+
+.addons-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.addons-row[hidden],
+#bandParcelNote[hidden],
+#parcelRegNote[hidden] { display: none }
+
+.chip-toggle {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.chip-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.matrix-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.rate-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rate-table th,
+.rate-table td {
+  padding: 8px 10px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+}
+
+.rate-table tr:last-child td { border-bottom: 0 }
+
+.rate-table th {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.rate-table .num-col { text-align: end }
+
+.rate-table tbody tr { cursor: pointer }
+.rate-table tbody tr:hover { background: var(--soft) }
+.rate-table tbody tr.active-band {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.rate-table tbody tr.active-band td:first-child { color: var(--accent) }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .band-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .hero-breakdown { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+  .hb-cell { padding: 6px 8px }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M3 8l9 5 9-5"/>
+          </svg>
+          <strong id="appTitle">India Post Speed Post Rate</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated total (incl. 18% GST)</span>
+        <span id="statusPill" class="status-pill" data-status="ok">Within limits</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalPayable" dir="ltr">₹69.62</output>
+        <span id="roundedNote" class="sub-metric" dir="ltr"></span>
+      </div>
+      <div class="hero-breakdown">
+        <div class="hb-cell">
+          <span data-text="bdBaseLabel">Base postage</span>
+          <strong id="bdBase" class="num" dir="ltr">₹59.00</strong>
+        </div>
+        <div class="hb-cell">
+          <span data-text="bdAddonsLabel">Add-ons / Reg.</span>
+          <strong id="bdAddons" class="num" dir="ltr">₹0.00</strong>
+        </div>
+        <div class="hb-cell">
+          <span data-text="bdGstLabel">18% GST</span>
+          <strong id="bdGst" class="num" dir="ltr">₹10.62</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="foot-left">
+          <span class="muted" data-text="chargeableLabel">Chargeable:</span>
+          <strong id="slabBadge" class="num">250 g · 51–250 g slab</strong>
+        </span>
+        <span id="classBadge" class="class-pill">Document eligible</span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="serviceLabel">Postal service</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-service="speed" data-text="serviceSpeed">Speed Post (Oct 2025)</button>
+          <button type="button" class="mode-btn" data-service="parcel" data-text="serviceParcel">Registered Parcel</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="bandLabel">Distance band</span>
+        <div id="bandGrid" class="band-grid" role="group">
+          <button type="button" class="seg-btn" data-band="local" data-text="bandLocal">Local</button>
+          <button type="button" class="seg-btn" data-band="upTo200" data-text="bandUpTo200">≤ 200 km</button>
+          <button type="button" class="seg-btn" data-band="d201to500" data-text="band201to500">201–500 km</button>
+          <button type="button" class="seg-btn" data-band="d501to1000" data-text="band501to1000">501–1,000 km</button>
+          <button type="button" class="seg-btn" data-band="d1001to2000" data-text="band1001to2000">1,001–2,000 km</button>
+          <button type="button" class="seg-btn" data-band="above2000" data-text="bandAbove2000">&gt; 2,000 km</button>
+        </div>
+        <small id="bandParcelNote" class="muted" data-text="bandParcelNote" hidden></small>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="weight" class="label" data-text="weightLabel">Actual weight (grams)</label>
+          <div class="preset-row" role="group">
+            <button type="button" class="chip-sm" data-weight-preset="50">50g</button>
+            <button type="button" class="chip-sm" data-weight-preset="250">250g</button>
+            <button type="button" class="chip-sm" data-weight-preset="500">500g</button>
+            <button type="button" class="chip-sm" data-weight-preset="1000">1kg</button>
+            <button type="button" class="chip-sm" data-weight-preset="2000">2kg</button>
+            <button type="button" class="chip-sm" data-weight-preset="5000">5kg</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="weightDown" type="button" aria-label="-50g">−50</button>
+          <input id="weight" type="number" inputmode="numeric" min="1" max="35000" step="10" value="250">
+          <button id="weightUp" type="button" aria-label="+50g">+50</button>
+        </div>
+        <input id="weightRange" type="range" min="10" max="5000" step="10" value="250" aria-label="Weight slider">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="label" data-text="dimsLabel">Box dimensions in cm (optional, /6000 vol. check)</span>
+          <button id="dimClear" type="button" class="btn-link" data-text="dimClear">Clear</button>
+        </div>
+        <div class="dims-grid">
+          <input id="dimL" type="number" inputmode="decimal" min="0" max="300" step="0.5" placeholder="L" aria-label="Length cm">
+          <input id="dimB" type="number" inputmode="decimal" min="0" max="300" step="0.5" placeholder="B" aria-label="Breadth cm">
+          <input id="dimH" type="number" inputmode="decimal" min="0" max="300" step="0.5" placeholder="H" aria-label="Height cm">
+        </div>
+        <div class="dim-meta">
+          <small id="volBadge" class="muted num"></small>
+          <small id="girthBadge" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="addonsLabel">Optional services &amp; concession</span>
+        <div id="addonsRow" class="addons-row" role="group">
+          <button id="addonOtp" type="button" class="chip-toggle" aria-pressed="false" data-text="addonOtp">OTP Delivery (+₹5)</button>
+          <button id="addonReg" type="button" class="chip-toggle" aria-pressed="false" data-text="addonReg">Registration (+₹5)</button>
+          <button id="addonStudent" type="button" class="chip-toggle" aria-pressed="false" data-text="addonStudent">Student (−10%)</button>
+        </div>
+        <small id="parcelRegNote" class="muted" data-text="parcelRegIncluded" hidden></small>
+      </div>
+    </section>
+
+    <section class="card matrix-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="matrixTitle">Speed Post comparison across all distance bands</h2>
+        <small id="matrixHint" class="muted num"></small>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="rate-table">
+          <thead>
+            <tr>
+              <th scope="col" data-text="colBand">Distance</th>
+              <th scope="col" class="num-col" data-text="colBase">Base</th>
+              <th scope="col" class="num-col" data-text="colGst">18% GST</th>
+              <th scope="col" class="num-col" data-text="colTotal">Total</th>
+            </tr>
+          </thead>
+          <tbody id="bandMatrix"></tbody>
+        </table>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Tariff Basis</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="basisHeading">Official Tariff Basis &amp; Limits (India)</h3>
+      <p data-text="basisBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-indiapost-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class India-specific app: UI supports native Hindi (hi) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "India Post Speed Post Rate",
+    "regionBadge": "IN Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Tariff Basis",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Summary link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Estimated total (incl. 18% GST)",
+    "roundedNote": "Counter round: ~₹{n}",
+    "statusOk": "Within limits",
+    "statusVolumetric": "Volumetric weight active",
+    "statusLimit": "Size / weight limit exceeded",
+    "bdBaseLabel": "Base postage",
+    "bdAddonsLabel": "Add-ons / Reg.",
+    "bdGstLabel": "18% GST",
+    "chargeableLabel": "Chargeable:",
+    "slabUpTo50": "≤ 50 g slab",
+    "slab51to250": "51–250 g slab",
+    "slab251to500": "251–500 g slab",
+    "slabUpTo500": "≤ 500 g slab",
+    "slabOver500": "+{n} × 500 g step",
+    "classDocument": "Document eligible",
+    "classParcel": "Parcel rate",
+    "serviceLabel": "Postal service",
+    "serviceSpeed": "Speed Post (Oct 2025)",
+    "serviceParcel": "Registered Parcel",
+    "bandLabel": "Distance band",
+    "bandLocal": "Local",
+    "bandUpTo200": "≤ 200 km",
+    "band201to500": "201–500 km",
+    "band501to1000": "501–1,000 km",
+    "band1001to2000": "1,001–2,000 km",
+    "bandAbove2000": "> 2,000 km",
+    "bandParcelNote": "Registered Parcel uses a flat all-India weight tariff (₹19 first 500 g + ₹16/500 g + ₹17 reg.).",
+    "weightLabel": "Actual weight (grams)",
+    "weightUnit": "g",
+    "dimsLabel": "Box dimensions in cm (optional, /6000 vol. check)",
+    "dimLPlaceholder": "L",
+    "dimBPlaceholder": "B",
+    "dimHPlaceholder": "H",
+    "dimClear": "Clear",
+    "volEmpty": "Enter L × B × H to check volumetric weight",
+    "volInfo": "Vol. weight: {vol} g ({kg} kg)",
+    "girthInfo": "L + Girth: {val} / 300 cm",
+    "limitLength": "Length > 150 cm limit",
+    "limitGirth": "L + Girth > 300 cm limit",
+    "limitWeight": "Exceeds {max} kg max weight",
+    "addonsLabel": "Optional services & concession",
+    "addonOtp": "OTP Delivery (+₹5)",
+    "addonReg": "Registration (+₹5)",
+    "addonStudent": "Student (−10%)",
+    "parcelRegIncluded": "Mandatory Registration fee (₹17) included before 18% GST.",
+    "matrixTitle": "Speed Post comparison across all distance bands",
+    "matrixHint": "Tap any band to select · {grams} g chargeable",
+    "colBand": "Distance",
+    "colBase": "Base",
+    "colGst": "18% GST",
+    "colTotal": "Total",
+    "copySummary": "Copy breakdown",
+    "reset": "Reset",
+    "copied": "Rate breakdown copied.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (India Post 2025–2026 tariff + 18% GST). Not official postal, tax, or legal advice.",
+    "basisHeading": "Official Tariff Basis & Limits (India)",
+    "basisBody": "Speed Post rates follow India Post Gazette Notification No. 4256 (effective 1 Oct 2025): ≤50g ₹19/₹47, 51–250g ₹24–₹77, 251–500g ₹28–₹93, plus ₹10/₹15/₹30/₹40/₹50 per extra 500 g. Registered Parcel models inland ₹19 (≤500g) + ₹16 per extra 500 g + ₹17 registration. Volumetric weight is (L×B×H)/6000 kg; billing uses the higher of actual or volumetric weight. Domestic limits: max length 150 cm, max L+Girth 300 cm, max weight 35 kg (Speed Post) / 20 kg (Registered Parcel). 18% GST applies to the taxable total.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Designed strictly for domestic India Post shipments (IN). This tool performs local offline estimation only and is not official legal, tax, or postal advice. Confirm exact pincode-to-pincode tariffs or India Post Parcel (Retail) rates at your local post office or indiapost.gov.in.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "India Post ({service})\nDistance: {band} · Chargeable weight: {grams} g\nBase: ₹{base} · Add-ons/Reg: ₹{addons} · 18% GST: ₹{gst}\nTotal payable: ₹{total}"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "इंडिया पोस्ट स्पीड पोस्ट दर",
+    "regionBadge": "केवल भारत",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता व शुल्क आधार",
+    "close": "बंद करें",
+    "share": "शेयर करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
+    "heroLabel": "अनुमानित कुल राशि (18% GST सहित)",
+    "roundedNote": "काउंटर राउंड: ~₹{n}",
+    "statusOk": "सीमा के भीतर",
+    "statusVolumetric": "वॉल्यूमेट्रिक वज़न लागू",
+    "statusLimit": "आकार / वज़न सीमा से अधिक",
+    "bdBaseLabel": "मूल डाक शुल्क",
+    "bdAddonsLabel": "अतिरिक्त / रजि.",
+    "bdGstLabel": "18% GST",
+    "chargeableLabel": "बिल योग्य वज़न:",
+    "slabUpTo50": "≤ 50 ग्राम स्लैब",
+    "slab51to250": "51–250 ग्राम स्लैब",
+    "slab251to500": "251–500 ग्राम स्लैब",
+    "slabUpTo500": "≤ 500 ग्राम स्लैब",
+    "slabOver500": "+{n} × 500 ग्राम स्लैब",
+    "classDocument": "दस्तावेज़ योग्य",
+    "classParcel": "पार्सल श्रेणी",
+    "serviceLabel": "डाक सेवा",
+    "serviceSpeed": "स्पीड पोस्ट (अक्तू. 2025)",
+    "serviceParcel": "रजिस्टर्ड पार्सल",
+    "bandLabel": "दूरी श्रेणी",
+    "bandLocal": "लोकल",
+    "bandUpTo200": "≤ 200 किमी",
+    "band201to500": "201–500 किमी",
+    "band501to1000": "501–1,000 किमी",
+    "band1001to2000": "1,001–2,000 किमी",
+    "bandAbove2000": "> 2,000 किमी",
+    "bandParcelNote": "रजिस्टर्ड पार्सल में पूरे भारत के लिए समान वज़न दर लागू होती है (₹19 पहले 500 ग्राम + ₹16/500 ग्राम + ₹17 रजि.)।",
+    "weightLabel": "वास्तविक वज़न (ग्राम)",
+    "weightUnit": "ग्राम",
+    "dimsLabel": "बॉक्स का आकार सेमी में (वैकल्पिक, /6000 वॉल्यूम जाँच)",
+    "dimLPlaceholder": "लं.",
+    "dimBPlaceholder": "चौ.",
+    "dimHPlaceholder": "ऊँ.",
+    "dimClear": "साफ़ करें",
+    "volEmpty": "वॉल्यूमेट्रिक वज़न जाँचने के लिए लं × चौ × ऊँ लिखें",
+    "volInfo": "वॉल्यूमेट्रिक वज़न: {vol} ग्राम ({kg} किग्रा)",
+    "girthInfo": "लं. + घेरा: {val} / 300 सेमी",
+    "limitLength": "लंबाई 150 सेमी सीमा से अधिक",
+    "limitGirth": "लंबाई + घेरा 300 सेमी सीमा से अधिक",
+    "limitWeight": "{max} किग्रा अधिकतम वज़न से अधिक",
+    "addonsLabel": "वैकल्पिक सेवाएँ व छूट",
+    "addonOtp": "OTP डिलीवरी (+₹5)",
+    "addonReg": "रजिस्ट्रेशन (+₹5)",
+    "addonStudent": "छात्र छूट (−10%)",
+    "parcelRegIncluded": "18% GST से पहले ₹17 अनिवार्य रजिस्ट्रेशन शुल्क शामिल है।",
+    "matrixTitle": "सभी दूरी श्रेणियों के लिए स्पीड पोस्ट तुलना",
+    "matrixHint": "चुनने के लिए श्रेणी पर टैप करें · {grams} ग्राम बिल योग्य",
+    "colBand": "दूरी",
+    "colBase": "मूल शुल्क",
+    "colGst": "18% GST",
+    "colTotal": "कुल",
+    "copySummary": "विवरण कॉपी करें",
+    "reset": "रीसेट",
+    "copied": "शुल्क विवरण कॉपी हो गया।",
+    "copyFallback": "कॉपी नहीं हो सका। कृपया स्क्रीन से चुनकर कॉपी करें।",
+    "resetDone": "मान रीसेट किए गए।",
+    "undo": "पूर्ववत करें",
+    "disclaimerShort": "केवल स्थानीय अनुमान हेतु (इंडिया पोस्ट 2025–2026 दरें + 18% GST)। यह आधिकारिक डाक, कर या कानूनी सलाह नहीं है।",
+    "basisHeading": "आधिकारिक दर आधार व सीमाएँ (भारत)",
+    "basisBody": "स्पीड पोस्ट दरें इंडिया पोस्ट गज़ट अधिसूचना सं. 4256 (1 अक्तूबर 2025 से प्रभावी) पर आधारित हैं: ≤50g ₹19/₹47, 51–250g ₹24–₹77, 251–500g ₹28–₹93, तथा प्रत्येक अतिरिक्त 500g पर ₹10/₹15/₹30/₹40/₹50। रजिस्टर्ड पार्सल में ₹19 (≤500g) + ₹16 प्रति अतिरिक्त 500g + ₹17 रजिस्ट्रेशन शामिल है। वॉल्यूमेट्रिक वज़न (L×B×H)/6000 किग्रा से गिना जाता है और वास्तविक व वॉल्यूमेट्रिक में जो अधिक हो वह लागू होता है। घरेलू सीमा: अधिकतम लंबाई 150 सेमी, लंबाई+घेरा 300 सेमी, अधिकतम वज़न 35 किग्रा (स्पीड पोस्ट) / 20 किग्रा (रजिस्टर्ड पार्सल)। कर-योग्य राशि पर 18% GST लगता है।",
+    "regionHeading": "लागू क्षेत्र व अस्वीकरण",
+    "regionNotice": "यह टूल केवल भारत (IN) की घरेलू इंडिया पोस्ट सेवाओं के स्थानीय अनुमान के लिए है। यह आधिकारिक कानूनी, कर या डाक सलाह नहीं है। सटीक पिनकोड-आधारित शुल्क या रिटेल पार्सल दरें नज़दीकी डाकघर या indiapost.gov.in पर जांचें।",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "summaryTemplate": "इंडिया पोस्ट ({service})\nदूरी: {band} · बिल योग्य वज़न: {grams} ग्राम\nमूल शुल्क: ₹{base} · अतिरिक्त/रजि.: ₹{addons} · 18% GST: ₹{gst}\nकुल देय राशि: ₹{total}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// India Post Domestic Speed Post (effective 1 Oct 2025, Gazette Notification No. 4256)
+// and Inland Registered Parcel estimator + Volumetric Weight (/6000) & 18% GST.
+
+const GST_RATE = 0.18;
+const SPEED_POST_MAX_G = 35000;
+const PARCEL_MAX_G = 20000;
+const MAX_LENGTH_CM = 150;
+const MAX_LENGTH_PLUS_GIRTH_CM = 300;
+
+const DISTANCE_BANDS = Object.freeze([
+  'local',
+  'upTo200',
+  'd201to500',
+  'd501to1000',
+  'd1001to2000',
+  'above2000'
+]);
+
+const SPEED_POST_SLABS = Object.freeze({
+  upTo50: Object.freeze({ local: 19, upTo200: 47, d201to500: 47, d501to1000: 47, d1001to2000: 47, above2000: 47 }),
+  g51to250: Object.freeze({ local: 24, upTo200: 59, d201to500: 63, d501to1000: 68, d1001to2000: 72, above2000: 77 }),
+  g251to500: Object.freeze({ local: 28, upTo200: 70, d201to500: 75, d501to1000: 82, d1001to2000: 86, above2000: 93 }),
+  extraPer500: Object.freeze({ local: 10, upTo200: 15, d201to500: 30, d501to1000: 30, d1001to2000: 40, above2000: 50 })
+});
+
+const REGISTERED_PARCEL = Object.freeze({
+  first500: 19,
+  extraPer500: 16,
+  regFee: 17
+});
+
+const ADDON_OTP_FEE = 5;
+const ADDON_REG_FEE = 5;
+const STUDENT_DISCOUNT_RATE = 0.10;
+
+function clampNumber(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(raw = {}) {
+  const service = raw.service === 'parcel' ? 'parcel' : 'speed';
+  const band = DISTANCE_BANDS.includes(raw.band) ? raw.band : 'd201to500';
+  const weightGrams = Math.round(clampNumber(raw.weightGrams, 1, SPEED_POST_MAX_G, 250));
+  const lengthCm = +clampNumber(raw.lengthCm, 0, 300, 0).toFixed(1);
+  const breadthCm = +clampNumber(raw.breadthCm, 0, 300, 0).toFixed(1);
+  const heightCm = +clampNumber(raw.heightCm, 0, 300, 0).toFixed(1);
+  return {
+    service,
+    band,
+    weightGrams,
+    lengthCm,
+    breadthCm,
+    heightCm,
+    otp: Boolean(raw.otp),
+    reg: Boolean(raw.reg),
+    student: Boolean(raw.student)
+  };
+}
+
+function evaluateDimensions(weightGrams, lengthCm, breadthCm, heightCm, service) {
+  const hasDims = lengthCm > 0 && breadthCm > 0 && heightCm > 0;
+  const volumetricGramsExact = hasDims ? (lengthCm * breadthCm * heightCm) / 6 : 0;
+  const volumetricGrams = hasDims ? Math.ceil(volumetricGramsExact) : 0;
+  const chargeableGrams = Math.max(weightGrams, volumetricGrams);
+  const volumetricApplied = hasDims && volumetricGrams > weightGrams;
+
+  const sorted = [lengthCm, breadthCm, heightCm].sort((a, b) => b - a);
+  const maxSideCm = sorted[0];
+  const girthCm = hasDims ? +(2 * (sorted[1] + sorted[2])).toFixed(1) : 0;
+  const lengthPlusGirthCm = hasDims ? +(maxSideCm + girthCm).toFixed(1) : 0;
+
+  const oversizeLength = maxSideCm > MAX_LENGTH_CM;
+  const oversizeGirth = hasDims && lengthPlusGirthCm > MAX_LENGTH_PLUS_GIRTH_CM;
+  const maxWeightGrams = service === 'parcel' ? PARCEL_MAX_G : SPEED_POST_MAX_G;
+  const overweight = chargeableGrams > maxWeightGrams;
+
+  const fitsDocEnvelope = !hasDims || (sorted[0] <= 42 && sorted[1] <= 29.7 && sorted[2] <= 2.4);
+  const isDocumentEligible = service === 'speed' && chargeableGrams <= 500 && fitsDocEnvelope;
+
+  return {
+    hasDims,
+    actualGrams: weightGrams,
+    volumetricGramsExact: +volumetricGramsExact.toFixed(1),
+    volumetricGrams,
+    chargeableGrams,
+    volumetricApplied,
+    maxSideCm,
+    girthCm,
+    lengthPlusGirthCm,
+    oversizeLength,
+    oversizeGirth,
+    maxWeightGrams,
+    overweight,
+    hasLimitIssue: oversizeLength || oversizeGirth || overweight,
+    isDocumentEligible
+  };
+}
+
+function computeSpeedPostBase(chargeableGrams, band) {
+  const safeGrams = Math.max(1, chargeableGrams);
+  if (safeGrams <= 50) {
+    return { basePostage: SPEED_POST_SLABS.upTo50[band], slabKey: 'upTo50', extraSlabs: 0 };
+  }
+  if (safeGrams <= 250) {
+    return { basePostage: SPEED_POST_SLABS.g51to250[band], slabKey: 'g51to250', extraSlabs: 0 };
+  }
+  if (safeGrams <= 500) {
+    return { basePostage: SPEED_POST_SLABS.g251to500[band], slabKey: 'g251to500', extraSlabs: 0 };
+  }
+  const extraSlabs = Math.ceil((safeGrams - 500) / 500);
+  const basePostage = SPEED_POST_SLABS.g251to500[band] + extraSlabs * SPEED_POST_SLABS.extraPer500[band];
+  return { basePostage, slabKey: 'over500', extraSlabs };
+}
+
+function computeRegisteredParcelBase(chargeableGrams) {
+  const safeGrams = Math.max(1, chargeableGrams);
+  const extraSlabs = safeGrams > 500 ? Math.ceil((safeGrams - 500) / 500) : 0;
+  const basePostage = REGISTERED_PARCEL.first500 + extraSlabs * REGISTERED_PARCEL.extraPer500;
+  return {
+    basePostage,
+    regFee: REGISTERED_PARCEL.regFee,
+    slabKey: safeGrams <= 500 ? 'upTo500' : 'over500',
+    extraSlabs
+  };
+}
+
+function estimateSpeedPostForBand(chargeableGrams, band, config) {
+  const slab = computeSpeedPostBase(chargeableGrams, band);
+  const discountAmount = config.student ? +(slab.basePostage * STUDENT_DISCOUNT_RATE).toFixed(2) : 0;
+  const discountedBase = +(slab.basePostage - discountAmount).toFixed(2);
+  const addonAmount = (config.otp ? ADDON_OTP_FEE : 0) + (config.reg ? ADDON_REG_FEE : 0);
+  const taxableSubtotal = +(discountedBase + addonAmount).toFixed(2);
+  const gstAmount = +(taxableSubtotal * GST_RATE).toFixed(2);
+  const totalPayable = +(taxableSubtotal + gstAmount).toFixed(2);
+  return {
+    band,
+    slabKey: slab.slabKey,
+    extraSlabs: slab.extraSlabs,
+    basePostage: slab.basePostage,
+    discountAmount,
+    discountedBase,
+    addonAmount,
+    taxableSubtotal,
+    gstAmount,
+    totalPayable,
+    totalRounded: Math.round(totalPayable)
+  };
+}
+
+function estimatePostage(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const dims = evaluateDimensions(
+    config.weightGrams,
+    config.lengthCm,
+    config.breadthCm,
+    config.heightCm,
+    config.service
+  );
+
+  let pricing;
+  if (config.service === 'parcel') {
+    const parcel = computeRegisteredParcelBase(dims.chargeableGrams);
+    const taxableSubtotal = +(parcel.basePostage + parcel.regFee).toFixed(2);
+    const gstAmount = +(taxableSubtotal * GST_RATE).toFixed(2);
+    const totalPayable = +(taxableSubtotal + gstAmount).toFixed(2);
+    pricing = {
+      slabKey: parcel.slabKey,
+      extraSlabs: parcel.extraSlabs,
+      basePostage: parcel.basePostage,
+      discountAmount: 0,
+      discountedBase: parcel.basePostage,
+      addonAmount: parcel.regFee,
+      taxableSubtotal,
+      gstAmount,
+      totalPayable,
+      totalRounded: Math.round(totalPayable)
+    };
+  } else {
+    pricing = estimateSpeedPostForBand(dims.chargeableGrams, config.band, config);
+  }
+
+  const bandMatrix = DISTANCE_BANDS.map(band => estimateSpeedPostForBand(dims.chargeableGrams, band, config));
+
+  return {
+    config,
+    dims,
+    ...pricing,
+    bandMatrix
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    GST_RATE,
+    SPEED_POST_MAX_G,
+    PARCEL_MAX_G,
+    MAX_LENGTH_CM,
+    MAX_LENGTH_PLUS_GIRTH_CM,
+    DISTANCE_BANDS,
+    SPEED_POST_SLABS,
+    REGISTERED_PARCEL,
+    normalizeConfig,
+    evaluateDimensions,
+    computeSpeedPostBase,
+    computeRegisteredParcelBase,
+    estimatePostage
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'in-indiapost-size.language';
+const stateKey = 'in-indiapost-size.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  service: 'speed',
+  band: 'd201to500',
+  weightGrams: 250,
+  lengthCm: 0,
+  breadthCm: 0,
+  heightCm: 0,
+  otp: false,
+  reg: false,
+  student: false
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:in-indiapost-size:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:in-indiapost-size:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:in-indiapost-size:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatInr(amount) {
+  return '₹' + Number(amount).toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function bandLabel(t, band) {
+  const map = {
+    local: t.bandLocal,
+    upTo200: t.bandUpTo200,
+    d201to500: t.band201to500,
+    d501to1000: t.band501to1000,
+    d1001to2000: t.band1001to2000,
+    above2000: t.bandAbove2000
+  };
+  return map[band] || band;
+}
+
+function slabText(t, slabKey, extraSlabs) {
+  if (slabKey === 'upTo50') return t.slabUpTo50;
+  if (slabKey === 'g51to250') return t.slab51to250;
+  if (slabKey === 'g251to500') return t.slab251to500;
+  if (slabKey === 'upTo500') return t.slabUpTo500;
+  return t.slabOver500.replace('{n}', String(extraSlabs));
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  el('dimL').placeholder = t.dimLPlaceholder;
+  el('dimB').placeholder = t.dimBPlaceholder;
+  el('dimH').placeholder = t.dimHPlaceholder;
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'in-indiapost-size', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:in-indiapost-size:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:in-indiapost-size:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function renderMatrix(res, t) {
+  const tbody = el('bandMatrix');
+  if (!tbody) return;
+  const rows = [];
+  for (const item of res.bandMatrix) {
+    const tr = document.createElement('tr');
+    if (res.config.service === 'speed' && item.band === res.config.band) {
+      tr.className = 'active-band';
+    }
+    tr.onclick = () => {
+      state = normalizeConfig({ ...state, service: 'speed', band: item.band });
+      saveState();
+      render();
+    };
+    const cBand = document.createElement('td');
+    cBand.textContent = bandLabel(t, item.band);
+    const cBase = document.createElement('td');
+    cBase.className = 'num-col';
+    cBase.textContent = '₹' + item.discountedBase.toFixed(0);
+    const cGst = document.createElement('td');
+    cGst.className = 'num-col';
+    cGst.textContent = formatInr(item.gstAmount);
+    const cTotal = document.createElement('td');
+    cTotal.className = 'num-col';
+    cTotal.textContent = formatInr(item.totalPayable);
+    tr.append(cBand, cBase, cGst, cTotal);
+    rows.push(tr);
+  }
+  tbody.replaceChildren(...rows);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = estimatePostage(state);
+  state = res.config;
+
+  // Hero status
+  const pill = el('statusPill');
+  if (res.dims.hasLimitIssue) {
+    pill.dataset.status = 'limit';
+    pill.textContent = t.statusLimit;
+  } else if (res.dims.volumetricApplied) {
+    pill.dataset.status = 'volumetric';
+    pill.textContent = t.statusVolumetric;
+  } else {
+    pill.dataset.status = 'ok';
+    pill.textContent = t.statusOk;
+  }
+
+  el('totalPayable').textContent = formatInr(res.totalPayable);
+  el('roundedNote').textContent = t.roundedNote.replace('{n}', String(res.totalRounded));
+  el('bdBase').textContent = formatInr(res.discountedBase);
+  el('bdAddons').textContent = formatInr(res.addonAmount);
+  el('bdGst').textContent = formatInr(res.gstAmount);
+
+  el('slabBadge').textContent = `${res.dims.chargeableGrams.toLocaleString('en-US')} ${t.weightUnit} · ${slabText(t, res.slabKey, res.extraSlabs)}`;
+  el('classBadge').textContent = res.dims.isDocumentEligible ? t.classDocument : t.classParcel;
+
+  // Service buttons
+  for (const btn of document.querySelectorAll('[data-service]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.service === state.service));
+  }
+
+  // Distance bands (disabled during Registered Parcel flat tariff)
+  const isParcel = state.service === 'parcel';
+  for (const btn of document.querySelectorAll('[data-band]')) {
+    btn.disabled = isParcel;
+    btn.setAttribute('aria-pressed', String(!isParcel && btn.dataset.band === state.band));
+  }
+  el('bandParcelNote').hidden = !isParcel;
+
+  // Add-ons toggle visibility
+  el('addonsRow').hidden = isParcel;
+  el('parcelRegNote').hidden = !isParcel;
+  el('addonOtp').setAttribute('aria-pressed', String(state.otp));
+  el('addonReg').setAttribute('aria-pressed', String(state.reg));
+  el('addonStudent').setAttribute('aria-pressed', String(state.student));
+
+  // Weight inputs
+  const weightInput = el('weight');
+  if (document.activeElement !== weightInput) weightInput.value = String(state.weightGrams);
+  el('weightRange').value = String(Math.min(5000, state.weightGrams));
+  for (const btn of document.querySelectorAll('[data-weight-preset]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.weightPreset) === state.weightGrams));
+  }
+
+  // Dimension inputs
+  for (const [id, key] of [['dimL', 'lengthCm'], ['dimB', 'breadthCm'], ['dimH', 'heightCm']]) {
+    const inp = el(id);
+    if (document.activeElement !== inp) inp.value = state[key] > 0 ? String(state[key]) : '';
+  }
+
+  // Dimension meta badges
+  const volBadge = el('volBadge');
+  const girthBadge = el('girthBadge');
+  if (res.dims.hasDims) {
+    volBadge.textContent = t.volInfo
+      .replace('{vol}', res.dims.volumetricGrams.toLocaleString('en-US'))
+      .replace('{kg}', (res.dims.volumetricGrams / 1000).toFixed(2));
+    volBadge.className = res.dims.volumetricApplied ? 'muted num warn-text' : 'muted num';
+
+    if (res.dims.oversizeLength) {
+      girthBadge.textContent = t.limitLength;
+      girthBadge.className = 'muted num danger-text';
+    } else if (res.dims.oversizeGirth) {
+      girthBadge.textContent = t.limitGirth;
+      girthBadge.className = 'muted num danger-text';
+    } else if (res.dims.overweight) {
+      girthBadge.textContent = t.limitWeight.replace('{max}', String(res.dims.maxWeightGrams / 1000));
+      girthBadge.className = 'muted num danger-text';
+    } else {
+      girthBadge.textContent = t.girthInfo.replace('{val}', String(res.dims.lengthPlusGirthCm));
+      girthBadge.className = 'muted num';
+    }
+  } else {
+    volBadge.textContent = t.volEmpty;
+    volBadge.className = 'muted num';
+    if (res.dims.overweight) {
+      girthBadge.textContent = t.limitWeight.replace('{max}', String(res.dims.maxWeightGrams / 1000));
+      girthBadge.className = 'muted num danger-text';
+    } else {
+      girthBadge.textContent = '';
+      girthBadge.className = 'muted num';
+    }
+  }
+
+  el('matrixHint').textContent = t.matrixHint.replace('{grams}', res.dims.chargeableGrams.toLocaleString('en-US'));
+  renderMatrix(res, t);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-service]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, service: btn.dataset.service });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-band]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, band: btn.dataset.band });
+    saveState();
+    render();
+  };
+}
+
+function updateWeight(next) {
+  state = normalizeConfig({ ...state, weightGrams: next });
+  saveState();
+  render();
+}
+
+for (const btn of document.querySelectorAll('[data-weight-preset]')) {
+  btn.onclick = () => updateWeight(Number(btn.dataset.weightPreset));
+}
+
+el('weightDown').onclick = () => updateWeight(Math.max(1, state.weightGrams - 50));
+el('weightUp').onclick = () => updateWeight(Math.min(SPEED_POST_MAX_G, state.weightGrams + 50));
+el('weight').oninput = () => {
+  const v = Number(el('weight').value);
+  if (Number.isFinite(v) && v >= 1) updateWeight(v);
+};
+el('weight').onblur = () => { el('weight').value = String(state.weightGrams); };
+el('weightRange').oninput = () => updateWeight(Number(el('weightRange').value));
+
+function updateDim(key, rawVal) {
+  const v = Number(rawVal);
+  const clean = Number.isFinite(v) && v > 0 ? v : 0;
+  state = normalizeConfig({ ...state, [key]: clean });
+  saveState();
+  render();
+}
+
+for (const [id, key] of [['dimL', 'lengthCm'], ['dimB', 'breadthCm'], ['dimH', 'heightCm']]) {
+  el(id).oninput = () => updateDim(key, el(id).value);
+  el(id).onblur = () => { el(id).value = state[key] > 0 ? String(state[key]) : ''; };
+}
+
+el('dimClear').onclick = () => {
+  state = normalizeConfig({ ...state, lengthCm: 0, breadthCm: 0, heightCm: 0 });
+  saveState();
+  render();
+};
+
+el('addonOtp').onclick = () => {
+  state = normalizeConfig({ ...state, otp: !state.otp });
+  saveState();
+  render();
+};
+
+el('addonReg').onclick = () => {
+  state = normalizeConfig({ ...state, reg: !state.reg });
+  saveState();
+  render();
+};
+
+el('addonStudent').onclick = () => {
+  state = normalizeConfig({ ...state, student: !state.student });
+  saveState();
+  render();
+};
+
+async function copyText(text, okMsg, failMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? okMsg : failMsg);
+  } catch {
+    showToast(failMsg);
+  }
+}
+
+el('copySummary').onclick = () => {
+  const t = messages[currentLang()];
+  const res = estimatePostage(state);
+  const serviceName = res.config.service === 'parcel' ? t.serviceParcel : t.serviceSpeed;
+  const bandName = res.config.service === 'parcel' ? 'All-India' : bandLabel(t, res.config.band);
+  const text = t.summaryTemplate
+    .replace('{service}', serviceName)
+    .replace('{band}', bandName)
+    .replace('{grams}', String(res.dims.chargeableGrams))
+    .replace('{base}', res.discountedBase.toFixed(2))
+    .replace('{addons}', res.addonAmount.toFixed(2))
+    .replace('{gst}', res.gstAmount.toFixed(2))
+    .replace('{total}', res.totalPayable.toFixed(2));
+  copyText(text, t.copied, t.copyFallback);
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    copyText(summary, t.shareCopied, t.shareFailed);
+  };
+}
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'in-indiapost-size-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
