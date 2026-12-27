@@ -46,3 +46,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-indiapost-size
 - 2025–2026 年 India Post 亦推出分區計價之「India Post Parcel (Retail)」，實際交寄時仍以當地郵局或 `indiapost.gov.in` 依 Pincode 試算為準。
 - 待「GH 發布員」依單線排隊完成建倉、推送 `main`、啟用 Pages 並投遞 `directory-queue`。
 - 日後由 `Beta` 轉正式版前，需補齊 18 語系 UI（若取消豁免）並通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:45:16.583Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/in-indiapost-size（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/in-indiapost-size/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs in-indiapost-size --sync --queue` 投遞至 `webApps` 待合批收錄。
